@@ -35,3 +35,6 @@ CMakeFiles/
 .idea/
 .vscode/
 .directory
+*.json
+/Manifest.toml
+/Manifest-v*.toml
