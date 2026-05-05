@@ -1,21 +1,35 @@
 using CUDA
 
-const FEW_FREQUENCIES = (1005, 1110, 1200, 1305, 1410)
-const MANY_FREQUENCIES=(1005, 1020, 1035, 1050, 1065, 1080, 1095, 1110, 1125, 1140, 1155, 1170, 1185, 1200, 1215, 1230, 1245, 1260, 1275, 1290, 1305, 1320, 1335, 1350, 1365, 1380, 1395, 1410)
+const GPU = "A100"
 
-const POWER_CAPS=(150, 175, 200, 225, 250, 275, 300)
+const GRAPHICS_FEW_FREQUENCIES = Dict(
+    "A100" => (1005, 1110, 1200, 1305, 1410),
+)
+const GRAPHICS_MANY_FREQUENCIES = Dict(
+    "A100" => (1005, 1020, 1035, 1050, 1065, 1080, 1095, 1110, 1125, 1140, 1155, 1170, 1185, 1200, 1215, 1230, 1245, 1260, 1275, 1290, 1305, 1320, 1335, 1350, 1365, 1380, 1395, 1410),
+)
+
+const MEMORY_FREQUENCIES = Dict(
+    "A100" => (1512,),
+)
+
+const POWER_CAPS = Dict(
+    "A100" => (150, 175, 200, 225, 250, 275, 300),
+)
 
 function reset_gpus()
-    run(`sudo nvidia-smi --power-limit=$(maximum(POWER_CAPS))`)
+    run(`sudo nvidia-smi --power-limit=$(maximum(POWER_CAPS[GPU]))`)
     run(`sudo nvidia-smi --reset-gpu-clocks`)
+    run(`sudo nvidia-smi --reset-memory-clocks`)
 end
 
 reset_gpus()
 
 try
-    for frequency in FEW_FREQUENCIES
-        for power in POWER_CAPS
-            run(`sudo nvidia-smi --lock-gpu-clocks=$(frequency),$(frequency)`)
+    for graphics_frequency in GRAPHICS_FEW_FREQUENCIES[GPU], memory_frequency in MEMORY_FREQUENCIES[GPU]
+        for power in POWER_CAPS[GPU]
+            run(`sudo nvidia-smi --lock-gpu-clocks=$(graphics_frequency),$(graphics_frequency)`)
+            run(`sudo nvidia-smi --lock-memory-clocks=$(memory_frequency),$(memory_frequency)`)
             run(`sudo nvidia-smi --power-limit=$(power)`)
 
             dev = first(CUDA.NVML.devices())
@@ -38,7 +52,7 @@ try
               "bandwidth": $(bandwidth)
             }
             """
-            write("energy-time-$(frequency)-$(power).json", json)
+            write("energy-time-$(memory_frequency)-$(graphics_frequency)-$(power).json", json)
         end
     end
 finally
