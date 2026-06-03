@@ -29,7 +29,7 @@ try
     for graphics_frequency in GRAPHICS_FEW_FREQUENCIES[GPU], memory_frequency in MEMORY_FREQUENCIES[GPU]
         for power in POWER_CAPS[GPU]
             run(`sudo nvidia-smi --lock-gpu-clocks=$(graphics_frequency),$(graphics_frequency)`)
-            run(`sudo nvidia-smi --lock-memory-clocks=$(memory_frequency),$(memory_frequency)`)
+            # run(`sudo nvidia-smi --lock-memory-clocks=$(memory_frequency),$(memory_frequency)`)
             run(`sudo nvidia-smi --power-limit=$(power)`)
 
             dev = first(CUDA.NVML.devices())
@@ -52,7 +52,7 @@ try
               "bandwidth": $(bandwidth)
             }
             """
-            write("energy-time-$(memory_frequency)-$(graphics_frequency)-$(power).json", json)
+            write("energy-time-$(graphics_frequency)-$(power).json", json)
         end
     end
 finally
